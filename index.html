@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="20261231-1">
+<meta name="build" content="20270101-1">
 <meta name="theme-color" content="#f2f2f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,7 +92,7 @@ textarea{min-height:90px;font-family:inherit}details summary{cursor:pointer;colo
 .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;padding-bottom:3px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none;min-height:36px;padding:4px 14px;border-radius:18px;font-size:14px;background:var(--card);color:var(--ink)}.chip.on{background:var(--ink);color:#fff}.fbtn{position:sticky;right:0;flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 14px;border-radius:18px;font-size:14px;background:var(--card)}.fbtn.on{background:var(--acl)}
 #fp{background:var(--card);border-radius:var(--r);padding:8px;box-shadow:var(--sh)}
 .qbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:19;background:#1c1c1e;color:#fff;border-radius:18px;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}.qbar[hidden]{display:none}body.hasq .fab{bottom:calc(140px + env(safe-area-inset-bottom))}body.hasq{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
-.sb.fx{padding:0;display:flex;flex-direction:column;overflow:hidden}.fx .sh{padding:12px 16px 4px;margin:0;flex:none}.fx .sbody{flex:1 1 auto;min-height:0;overflow:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch}.fx .sbar{flex:none;margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.fx .big{max-height:30vh;min-height:130px}.fx .big img{max-height:30vh}
+.sb.fx{padding:0;display:flex;flex-direction:column;overflow:hidden}.fx .sh{padding:12px 16px 4px;margin:0;flex:none}.fx .sbody{flex:1 1 auto;min-height:0;overflow:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch}.fx .sbar button{flex:1 1 0;padding:8px 6px}.fx .sbar{flex-wrap:nowrap;flex:none;margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.fx .big{max-height:30vh;min-height:130px}.fx .big img{max-height:30vh}
 @media(max-width:480px){.tc b{font-size:14px}.tc .tx{padding:7px 8px 9px}.tc small{font-size:11.5px}.tc .pp{font-size:14px}.bdg{font-size:11px;padding:0 6px}.flt{grid-template-columns:1fr 1fr}.thr{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:no-preference){.ov .sb{animation:up .2s ease-out}@keyframes up{from{transform:translateY(32px);opacity:.4}}}
 </style>
@@ -123,8 +123,8 @@ const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
 
 /* ===== Dữ liệu ===== */
-const newDb=()=>({v:1,tiles:[],quotes:[],s:{shop:'Cửa hàng gạch men',mk:25,valid:7,bm:{},qrBase:'',phone:'',pnote:'Giá tham khảo, có thể thay đổi',stale:90,maxdisc:'',pin:'',u:0}});
-function normDb(d){d=d&&typeof d==='object'?d:{};const s=Object.assign(newDb().s,d.s||{});s.bm=s.bm||{};return{v:1,tiles:Array.isArray(d.tiles)?d.tiles:[],quotes:Array.isArray(d.quotes)?d.quotes:[],s}}
+const newDb=()=>({v:1,tiles:[],quotes:[],s:{shop:'Cửa hàng gạch men',mk:25,valid:7,bm:{},qrBase:'',phone:'',pnote:'Giá tham khảo, có thể thay đổi',stale:90,maxdisc:'',pin:'',ncc:{},nccmsg:'',u:0}});
+function normDb(d){d=d&&typeof d==='object'?d:{};const s=Object.assign(newDb().s,d.s||{});s.bm=s.bm||{};s.ncc=s.ncc||{};return{v:1,tiles:Array.isArray(d.tiles)?d.tiles:[],quotes:Array.isArray(d.quotes)?d.quotes:[],s}}
 let db=newDb(),TH={},IHL={},idb=null,booting=true,tab='home';
 const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const kv=m=>idb.transaction('kv',m).objectStore('kv');
@@ -243,6 +243,7 @@ function brandRename(old){const nv=(prompt('Tên mới cho hãng "'+(old||'(chư
   const exist=live().some(t=>(t.brand||'')===nv);if(exist&&!confirm('Đã có hãng "'+nv+'". Gộp các mẫu của "'+(old||'(chưa có hãng)')+'" vào hãng này?'))return;
   const now=Date.now();let n=0;db.tiles.forEach(t=>{if((t.brand||'')===old){t.brand=nv;t.u=now;if(!t.del)n++}});
   if(db.s.bm[old]!=null){if(db.s.bm[nv]==null||db.s.bm[nv]==='')db.s.bm[nv]=db.s.bm[old];delete db.s.bm[old];db.s.u=now}
+  if(db.s.ncc[old]){if(!db.s.ncc[nv])db.s.ncc[nv]=db.s.ncc[old];delete db.s.ncc[old];db.s.u=now}
   save();toast('Đã đổi tên hãng cho '+n+' mẫu');go('settings')}
 function trashCard(){const D=db.tiles.filter(t=>t.del).sort((a,b)=>(b.u||0)-(a.u||0));if(!D.length)return'';
   return'<div class="card"><h2>Thùng rác ('+D.length+' mẫu đã xóa)</h2><p><small>Mẫu đã xóa được giữ 90 ngày để khôi phục, sau đó tự xóa hẳn.</small></p>'+D.slice(0,30).map(t=>'<div class="lr"><div class="g"><b>'+esc(t.code)+'</b> <small>'+esc([t.name,t.brand,t.size].filter(Boolean).join(' · '))+' · xóa '+fmtD(t.u)+'</small></div><button data-a="rst" data-v="'+t.id+'" style="min-height:34px;padding:4px 12px">Khôi phục</button></div>').join('')+(D.length>30?'<small>… và '+(D.length-30)+' mẫu cũ hơn</small>':'')+'</div>'}
@@ -329,7 +330,7 @@ function openTile(id){const t=tile(id);if(!t)return;const PB=ptBlock(t,owner()),
   PB+pdLine(t)+'<div class="calc"><label style="margin:0">'+(isPc(t)?'Số viên cần mua':t.cu==='box'?'Số thùng cần mua':'Diện tích cần mua (m²)')+'<input id="ca" type="text" inputmode="decimal" placeholder="VD: 25"></label><div class="res" id="cr"></div></div>'+
   '<div class="spec2">'+r2('Hãng',t.brand)+r2('Cỡ',t.size?t.size.replace('x',' × ')+' cm':'')+r2('Màu',t.color)+r2('Loại',KINDS[t.kind])+r2('Bề mặt',t.surface)+(m?r2('Quy cách',(t.ppb?t.ppb+' viên = ':'')+f2(m)+' m²/thùng'):'')+'</div>'+(t.note?'<div class="mute" style="margin:2px 0 6px">'+esc(t.note)+'</div>':'')+
   '<div class="acts" style="margin-top:14px"><button data-a="clone" data-v="'+id+'">Nhân bản</button><button data-a="edit" data-v="'+id+'">Sửa</button><button data-a="lab1" data-v="'+id+'">In tem QR</button>'+(o?'<button class="dz" data-a="delt" data-v="'+id+'">Xóa mẫu</button>':'')+'</div></div>'+
-  '<div class="acts sbar"><button class="pri" data-a="addq" data-v="'+id+'">＋ Báo giá</button><button data-a="zalo" data-v="'+id+'">Gửi ảnh Zalo</button></div>','fx');
+  '<div class="acts sbar"><button class="pri" data-a="addq" data-v="'+id+'">＋ Báo giá</button><button data-a="ncc" data-v="'+id+'">Hỏi còn hàng</button><button data-a="zalo" data-v="'+id+'">Gửi khách</button></div>','fx');
   full(id).then(u=>{const b=$('.big');if(u&&b&&$('#ov'))b.innerHTML='<img src="'+u+'" alt="">'});
   $('#ca').oninput=e=>{const c=calc(t,numVN(e.target.value),defU(t));$('#cr').textContent=c?c.txt+' → '+money(c.amt):''}}
 
@@ -546,6 +547,44 @@ async function priceCard(t,st,area){const u=(await full(t.id))||TH[t.id];let im=
   x.fillStyle='#d0d6d9';x.fillRect(44,H-96,W-88,2);x.textAlign='left';x.font='700 28px '+FF;x.fillStyle=INK;x.fillText(fitTx(x,foot[0]||'',W-420),44,H-56);
   if(db.s.phone){x.font='700 28px '+FF;x.fillStyle=AC;x.textAlign='right';x.fillText(db.s.phone,W-44,H-56);x.textAlign='left'}
   x.font='500 21px '+FF;x.fillStyle=MUT;x.fillText(fitTx(x,note,W-88),44,H-24);return cv}
+/* ===== Hỏi hàng nhà cung cấp ===== */
+const NCCQ='còn hàng không ạ?';
+let nq={t:null,file:null,seq:0};
+const nccOf=b=>db.s.ncc[b||'']||{};
+const zaloUrl=v=>{v=String(v||'').trim();if(/^https:\/\/zalo\.me\/\S+$/i.test(v))return v;const d=v.replace(/\D/g,'');return d.length>=9&&d.length<=12?'https://zalo.me/'+d:''};
+const nccVal=id=>(($('#'+id)||{}).value||'').trim();
+const nccUnit=t=>isPc(t)?'viên':cuName(t.cu);
+function nccText(){const t=nq.t,n=nccVal('nqty');return ['Mã '+t.code+(t.size?' ('+t.size.replace('x','×')+')':''),n?'Số lượng: '+n+' '+nccVal('nunit'):'',nccVal('nmsg')||NCCQ].filter(Boolean).join('\n')}
+async function nccImage(t,lines){const u=(await full(t.id))||TH[t.id];let im=null;if(u)try{im=await loadIm(u)}catch(e){}
+  const W=1000,m=document.createElement('canvas').getContext('2d'),F='600 40px '+FF;m.font=F;
+  const L=lines.split('\n').flatMap(l=>wrapTx(m,l,W-80,6)),H=(im?1000:0)+60+L.length*58;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  if(im)photo(x,im,0,0,W,1000);x.fillStyle='#1c1c1e';x.font=F;L.forEach((l,i)=>x.fillText(l,40,(im?1000:0)+70+i*58));
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+async function nccRender(){const n=++nq.seq,t=nq.t;const btn=$('#nsend');if(!btn)return;
+  const blob=await nccImage(t,nccText()),im=$('#nimg');if(n!==nq.seq||!im)return;
+  nq.file=new File([blob],'hoi-hang-'+t.code.replace(/[^\w-]+/g,'_')+'.jpg',{type:'image/jpeg'});
+  if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);btn.disabled=false}
+function nccSheet(id,qty){const t=tile(id);if(!t)return;nq.t=t;nq.file=null;const c=nccOf(t.brand),units=uniqU(t);
+  sheet('<div class="sh"><b>Hỏi hàng '+esc(t.code)+'</b><button class="x" data-a="shut" aria-label="Đóng">✕</button></div>'+
+  '<div class="two"><label>Người nhận ('+esc(t.brand||'chưa có hãng')+')<input id="nname" value="'+esc(c.n||'')+'" placeholder="Tên trên Zalo"></label><label>SĐT Zalo hoặc link nhóm<input id="nphone" value="'+esc(c.p||'')+'" placeholder="09…"></label></div>'+
+  '<div class="two"><label>Số lượng<input id="nqty" type="text" inputmode="decimal" value="'+(qty||'')+'" placeholder="Có thể bỏ trống"></label><label>Đơn vị<select id="nunit">'+units.map(u=>'<option>'+u+'</option>').join('')+'</select></label></div>'+
+  '<label>Lời nhắn<input id="nmsg" value="'+esc(db.s.nccmsg||NCCQ)+'"></label>'+
+  '<img id="nimg" alt="Ảnh sẽ gửi" style="display:block;max-width:100%;max-height:34vh;margin:0 auto 6px;border-radius:12px;border:1px solid var(--line)">'+
+  '<div class="acts"><button class="pri" id="nsend" disabled data-a="nsend" style="flex-basis:100%">Gửi ảnh qua Zalo</button><button data-a="nchat">Mở chat công ty</button><button data-a="ncopy">Sao chép lời nhắn</button></div>'+
+  '<p><small>Bấm Gửi → chọn Zalo → chọn đúng người nhận → Gửi. Lời nhắn đã in sẵn dưới ảnh.</small></p>');
+  ['nname','nphone','nmsg','nqty','nunit'].forEach(i=>{const e=$('#'+i);e.oninput=nccRender;e.onchange=()=>nccSave(i)});nccRender()}
+const uniqU=t=>isPc(t)?['viên']:[...new Set([cuName(t.cu),'m²','thùng','viên'])];
+function nccSave(i){const b=nq.t.brand||'';
+  if(i==='nname'||i==='nphone'){const n=nccVal('nname'),p=nccVal('nphone');if(p&&!zaloUrl(p))toast('SĐT hoặc link Zalo chưa đúng');if(n||p)db.s.ncc[b]={n,p};else delete db.s.ncc[b]}
+  else if(i==='nmsg')db.s.nccmsg=nccVal('nmsg')===NCCQ?'':nccVal('nmsg');else return;
+  db.s.u=Date.now();save()}
+const nccCopy=()=>navigator.clipboard?navigator.clipboard.writeText(nccText()).then(()=>true,()=>false):Promise.resolve(false);
+async function nccSend(){const f=nq.file;if(!f)return;nccCopy();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast('Máy này không chia sẻ được ảnh. Đã tải ảnh về.')}
+function nccChat(){const u=zaloUrl(nccVal('nphone'));if(!u)return toast('Nhập SĐT Zalo của công ty trước');nccCopy().then(ok=>{if(ok)toast('Đã sao chép lời nhắn, dán vào khung chat')});window.open(u,'_blank')}
+
 let zs={t:null,st:LS('gm_cs')||'band',area:0,blob:null,url:''};
 const zMsg=()=>{const t=zs.t,a=isPc(t)?0:perM2(t),b=isPc(t)?0:perBox(t),c=zs.area>0?calc(t,zs.area):null;
   return 'Mẫu gạch '+t.code+(t.name?' - '+t.name:'')+'\n'+[t.size?t.size.replace('x','×')+' cm':'',t.color].filter(Boolean).join(', ')+'\nGiá: '+unitPrice(t)+(partsOf(t).length?'\n'+partsOf(t).map(p=>p.pn+': '+ptxt(p)).join('\n'):'')+(c?'\nCần '+c.txt+' ≈ '+money(c.amt):'')+'\n'+[db.s.shop,db.s.phone].filter(Boolean).join(' - ')};
@@ -718,6 +757,7 @@ function gInit(){gLoadTok();if(live().some(t=>t.ih&&!TH[t.id]))LS('gm_ilast','0'
 
 /* ===== Sự kiện ===== */
 const A={
+ ncc:v=>{const t=tile(v),e=$('#ca');nccSheet(v,e?e.value.trim():'')},nsend:nccSend,nchat:nccChat,ncopy:()=>{nccCopy().then(ok=>ok?toast('Đã sao chép lời nhắn'):prompt('Sao chép:',nccText()))},
  shut,own:async()=>{if(owner()){LS('gm_own',null);ownUI();go(tab);return}const p=prompt('Nhập mã PIN chủ cửa hàng:');if(p==null)return;if(await hashPin(p)===db.s.pin){LS('gm_own','1');go(tab)}else alert('Sai mã PIN.')},
  gbtn:()=>{if(!gCid()||!gOn())return go('settings');gSync({interactive:true,manual:true})},gsync:()=>gSync({interactive:true,manual:true}),gconnect:gConnect,gdisc:gDisc,
  scanfind:scanFind,add:()=>editTile(''),more:()=>{lim+=36;drawGrid()},open:v=>openTile(v),edit:v=>editTile(v),savet:v=>saveTile(v),
